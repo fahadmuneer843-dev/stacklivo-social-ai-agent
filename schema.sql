@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS posts (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  topic VARCHAR(500) NOT NULL,
+  image_url TEXT NULL,
+  platform ENUM('facebook','instagram','both') NOT NULL DEFAULT 'both',
+  main_caption TEXT NOT NULL,
+  hashtags TEXT NULL,
+  group_variations JSON NULL,
+  scheduled_at DATETIME NULL,
+  status ENUM('draft','scheduled','published','failed') NOT NULL DEFAULT 'draft',
+  fb_post_id VARCHAR(255) NULL,
+  ig_post_id VARCHAR(255) NULL,
+  error_log TEXT NULL,
+  published_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_posts_status_time (status, scheduled_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fb_groups (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  url TEXT NOT NULL,
+  category VARCHAR(120) NOT NULL DEFAULT 'General',
+  last_shared_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS group_shares (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  group_id BIGINT UNSIGNED NOT NULL,
+  post_id BIGINT UNSIGNED NULL,
+  shared_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_shares_day (shared_at),
+  CONSTRAINT fk_share_group FOREIGN KEY (group_id) REFERENCES fb_groups(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
