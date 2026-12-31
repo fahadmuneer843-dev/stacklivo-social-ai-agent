@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import AutoMarketing from '../components/AutoMarketing';
 import { CalendarClock, CheckCircle2, MessageSquareText, Users, WandSparkles, Save, ImageIcon } from 'lucide-react';
 
 const empty = { topic: '', image_url: '', platform: 'both', scheduled_at: '', main_caption: '', hashtags: '', group_variations: ['', '', '', '', ''] };
@@ -34,6 +35,7 @@ export default function HomePage() {
     <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map(([label, value, Icon]) => <div key={label} className="glass p-5"><Icon className="h-6 w-6 text-cyan-300" /><p className="mt-4 text-3xl font-extrabold">{value}</p><p className="mt-1 text-sm text-slate-400">{label}</p></div>)}
     </section>
+    <AutoMarketing />
     {error && <p className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-200">{error}</p>}
     {message && <p className="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-4 text-sm text-emerald-200">{message}</p>}
     <section className="mt-8 grid gap-6 xl:grid-cols-[1.35fr_.85fr]">

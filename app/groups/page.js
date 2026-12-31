@@ -3,14 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, ShieldAlert } from 'lucide-react';
 import GroupCard from '../../components/GroupCard';
 export default function GroupsPage() {
-  const [groups, setGroups] = useState([]); const [posts, setPosts] = useState([]); const [shared, setShared] = useState(0);
+  const [groups, setGroups] = useState([]); const [posts, setPosts] = useState([]); const [shared, setShared] = useState(0); const [sharedIds,setSharedIds]=useState([]); const [dailyQueue,setDailyQueue]=useState([]);
   const [postId, setPostId] = useState(''); const [form, setForm] = useState({ name: '', url: '', category: 'Multan Business' });
   const [error, setError] = useState(''); const [message, setMessage] = useState('');
   async function load() {
     const [gr, pr] = await Promise.all([fetch('/api/groups'), fetch('/api/posts')]);
     const gd = await gr.json().catch(() => ({})); const pd = await pr.json().catch(() => ({}));
-    if (gr.ok) { setGroups(gd.groups); setShared(gd.shared_today); } else setError(gd.error || 'Could not load groups.');
-    if (pr.ok) { const usable = pd.posts.filter(p => p.group_variations?.length); setPosts(usable); if (usable[0]) setPostId(String(usable[0].id)); }
+    if (gr.ok) { setGroups(gd.groups); setShared(gd.shared_today); setSharedIds(gd.shared_group_ids||[]); setDailyQueue(gd.daily_queue||[]); if(gd.daily_queue?.[0]) setPostId(String(gd.daily_queue[0].id)); } else setError(gd.error || 'Could not load groups.');
+    if (pr.ok) { const usable = pd.posts.filter(p => p.group_variations?.length); setPosts(usable); }
   }
   useEffect(() => { load(); }, []);
   const post = useMemo(() => posts.find(p => String(p.id) === String(postId)), [posts, postId]);
@@ -33,7 +33,18 @@ export default function GroupsPage() {
   const pct = Math.min(100, shared * 10);
   return <div>
     <h1 className="text-3xl font-extrabold sm:text-5xl">Facebook Groups Hub</h1>
-    <p className="mt-3 max-w-3xl text-slate-400">Safe manual circulation: copy a unique caption, open the group, paste, and post yourself. This protects your account from spam automation bans.</p>
+    <p className="mt-3 max-w-3xl text-slate-400"><b className="text-cyan-200">Facebook Page auto publish hoga. Groups ke liye roz ki queue ready milegi:</b> caption copy karo, group khulega, paste karke khud post karo, phir Mark Shared dabao. Ye safe tareeqa hai, auto group posting se account ban ho sakta hai.</p>
+    <section className="glass mt-7 border !border-cyan-300/30 p-5 sm:p-7">
+      <h2 className="text-xl font-extrabold">Aaj ki Group Posts Queue</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-400">1) Neeche aaj ka topic chuno. 2) Har group par <b className="text-white">Copy Caption &amp; Open Group</b> dabao. 3) Facebook group mein paste karke post karo. 4) Wapas aa kar <b className="text-white">Mark as Shared</b> dabao. Roz zyada se zyada 10 groups.</p>
+      <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {dailyQueue.length ? dailyQueue.map((p,i)=><button key={p.id} onClick={()=>setPostId(String(p.id))} className={`rounded-2xl border p-4 text-left ${String(postId)===String(p.id)?'border-cyan-300/50 bg-cyan-400/10':'border-white/10 bg-white/5'}`}>
+          <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">{i===0?'Aaj / Next':new Date(p.scheduled_for).toLocaleDateString()} · {p.status}</p>
+          <p className="mt-2 line-clamp-3 text-sm font-semibold">{p.topic}</p>
+          <p className="mt-2 text-xs text-slate-500">5 alag group captions ready hain</p></button>)
+        : <p className="text-sm text-amber-200">Queue khaali hai. Dashboard par Automatic Marketing ON karke Generate Next 7 Days dabao.</p>}
+      </div>
+    </section>
     <section className={`glass mt-7 p-5 ${shared > 10 ? '!border-red-400/40' : shared >= 8 ? '!border-amber-400/40' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-extrabold">Daily Safety Tracker</h2><span className={`font-extrabold ${shared > 10 ? 'text-red-300' : shared >= 8 ? 'text-amber-300' : 'text-cyan-300'}`}>{shared} / 10 groups today</span></div>
       <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full transition-all ${shared > 10 ? 'bg-red-500' : shared >= 8 ? 'bg-amber-400' : 'bg-gradient-to-r from-cyan-400 to-blue-600'}`} style={{ width: `${pct}%` }} /></div>
@@ -57,7 +68,7 @@ export default function GroupsPage() {
         </select>
         {post?.image_url && <p className="mt-3 text-sm text-slate-400">Image to attach manually: <a className="break-all text-cyan-300" href={post.image_url} target="_blank" rel="noreferrer">{post.image_url}</a></p>}
         <div className="mt-5 grid gap-5">
-          {groups.map((group, i) => <GroupCard key={group.id} group={group} caption={post?.group_variations?.[i % 5] || ''} onCopyOpen={copyOpen} onShared={markShared} onDelete={remove} />)}
+          {groups.map((group, i) => <GroupCard key={group.id} sharedToday={sharedIds.map(String).includes(String(group.id))} group={group} caption={post?.group_variations?.[i % 5] || ''} onCopyOpen={copyOpen} onShared={markShared} onDelete={remove} />)}
           {!groups.length && <div className="glass p-10 text-center text-slate-400">No groups yet. Add your first target group.</div>}
         </div>
       </div>
